@@ -1,0 +1,10 @@
+django>=5.0
+mssql-django
+librosa
+numpy
+pandas
+tensorflow
+pyodbc
+pillow
+matplotlib
+seaborn

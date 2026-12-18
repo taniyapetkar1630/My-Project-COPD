@@ -1,0 +1,4 @@
+features = pd.read_csv(FEATURES_CSV)
+print(features.shape)
+print(features.head())
+

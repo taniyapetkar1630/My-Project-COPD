@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero-section rounded mt-3">
+    <h1>COPD Prediction System</h1>
+    <p>Early Detection using Deep Belief Networks (DBN) & Sound Analysis</p>
+    {% if not user.is_authenticated %}
+        <a href="{% url 'register' %}" class="btn btn-light btn-lg mt-3">Get Started</a>
+    {% else %}
+        <a href="{% url 'predict' %}" class="btn btn-light btn-lg mt-3">Start Prediction</a>
+    {% endif %}
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-6">
+        <h3>What is COPD?</h3>
+        <p>Chronic Obstructive Pulmonary Disease (COPD) is a chronic inflammatory lung disease that causes obstructed airflow from the lungs. Symptoms include breathing difficulty, cough, mucus (sputum) production and wheezing.</p>
+        <p>It's typically caused by long-term exposure to irritating gases or particulate matter, most often from cigarette smoke.</p>
+    </div>
+    <div class="col-md-6">
+        <h3>Why Early Prediction?</h3>
+        <p>Early diagnosis can help manage symptoms and prevent further damage. Our system uses advanced Machine Learning (Deep Belief Networks) to analyze respiratory sounds and detect signs of COPD.</p>
+        <ul>
+            <li>Non-invasive Audio Analysis</li>
+            <li>High Accuracy with DBN</li>
+            <li>Instant Results</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

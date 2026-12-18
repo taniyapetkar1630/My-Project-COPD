@@ -1,0 +1,63 @@
+import pandas as pd
+import numpy as np
+import joblib
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, classification_report
+from imblearn.over_sampling import SMOTE
+from catboost import CatBoostClassifier
+
+# ================= PATHS =================
+LABELS_CSV = r"C:\Users\taniy\OneDrive\Desktop\COPD PROJECT\Respiratory_Sound_Database\labels.csv"
+FEATURES_CSV = r"C:\Users\taniy\OneDrive\Desktop\COPD PROJECT\Respiratory_Sound_Database\features.csv"
+MODEL_PATH = r"C:\Users\taniy\OneDrive\Desktop\COPD PROJECT\catboost_model.cbm"
+
+# ================= LOAD DATA =================
+X = pd.read_csv(FEATURES_CSV).values
+y = pd.read_csv(LABELS_CSV).values.ravel()
+
+# ================= LABEL ENCODING =================
+encoder = LabelEncoder()
+y = encoder.fit_transform(y)
+
+# ================= SCALING =================
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+
+# ================= SMOTE =================
+sm = SMOTE(random_state=42)
+X_res, y_res = sm.fit_resample(X, y)
+
+# ================= SPLIT =================
+X_train, X_test, y_train, y_test = train_test_split(
+    X_res, y_res, test_size=0.2, random_state=42, stratify=y_res
+)
+
+# ================= CATBOOST MODEL =================
+model = CatBoostClassifier(
+    iterations=1000,
+    depth=8,
+    learning_rate=0.03,
+    loss_function="MultiClass",
+    eval_metric="Accuracy",
+    l2_leaf_reg=6,
+    random_strength=1.2,
+    bagging_temperature=0.8,
+    border_count=128,
+    verbose=100,
+    random_seed=42
+)
+
+# ================= TRAIN =================
+model.fit(X_train, y_train)
+
+# ================= TEST =================
+y_pred = model.predict(X_test)
+acc = accuracy_score(y_test, y_pred)
+
+print(f"\n🎯 CatBoost Accuracy: {acc * 100:.2f}%")
+print("\n📊 Classification Report:\n", classification_report(y_test, y_pred))
+
+# ================= SAVE =================
+model.save_model(MODEL_PATH)
+print(f"\n💾 Model saved to: {MODEL_PATH}")

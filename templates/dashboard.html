@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <h2>Dashboard</h2>
+        <p>Welcome, {{ user.username }}!</p>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card text-white bg-info mb-3">
+                    <div class="card-header">Predictions</div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ predictions.count }}</h5>
+                        <p class="card-text">Total predictions made.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'predict' %}"
+                    class="btn btn-primary btn-lg w-100 h-100 d-flex align-items-center justify-content-center">
+                    New Prediction
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'submit_feedback' %}"
+                    class="btn btn-secondary btn-lg w-100 h-100 d-flex align-items-center justify-content-center">
+                    Submit Feedback
+                </a>
+            </div>
+        </div>
+
+        <h3 class="mt-4">Prediction History</h3>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Result</th>
+                    <th>Confidence</th>
+                    <th>File</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pred in predictions %}
+                <tr>
+                    <td>{{ pred.created_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        {% if pred.prediction_result == 'COPD' %}
+                        <span class="badge bg-danger">COPD</span>
+                        {% else %}
+                        <span class="badge bg-success">Healthy</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ pred.confidence_score|default:"-" }}</td>
+                    <td><a href="{{ pred.audio_file.url }}" target="_blank">Listen</a></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No predictions yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

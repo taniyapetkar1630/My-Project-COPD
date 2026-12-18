@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                Upload Respiratory Sound
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="audioFile" class="form-label">Select Audio File (.wav)</label>
+                        <input class="form-control" type="file" id="audioFile" name="audio_file" accept=".wav" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Analyze & Predict</button>
+                    </div>
+                </form>
+                <div class="mt-3">
+                    <small class="text-muted">Supported format: WAV. ensure clear recording for best results.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

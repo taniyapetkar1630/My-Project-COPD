@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <h2 class="mb-4">Find a Doctor</h2>
+
+        <form method="get" class="row g-3 mb-4">
+            <div class="col-auto">
+                <input type="text" name="location" class="form-control" placeholder="Filter by Location"
+                    value="{{ request.GET.location }}">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary mb-3">Filter</button>
+            </div>
+            <div class="col-auto">
+                <a href="{% url 'doctor_list' %}" class="btn btn-secondary mb-3">Clear</a>
+            </div>
+        </form>
+
+        <div class="row">
+            {% for doctor in doctors %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    {% if doctor.image %}
+                    <img src="{{ doctor.image.url }}" class="card-img-top" alt="{{ doctor.full_name }}"
+                        style="height: 200px; object-fit: cover;">
+                    {% else %}
+                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center"
+                        style="height: 200px;">
+                        No Image
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ doctor.full_name }}</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">{{ doctor.specialization }}</h6>
+                        <p class="card-text">
+                            <strong>Location:</strong> {{ doctor.location }}<br>
+                            <strong>Hospital:</strong> {{ doctor.hospital_name }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <p>No doctors found matching your criteria.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

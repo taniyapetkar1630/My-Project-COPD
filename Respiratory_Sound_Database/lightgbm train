@@ -1,0 +1,54 @@
+import pandas as pd
+import numpy as np
+import joblib
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, classification_report
+from imblearn.over_sampling import SMOTE
+from lightgbm import LGBMClassifier
+
+# ================= PATHS =================
+LABELS_CSV = r"C:\Users\taniy\OneDrive\Desktop\COPD PROJECT\Respiratory_Sound_Database\labels.csv"
+FEATURES_CSV = r"C:\Users\taniy\OneDrive\Desktop\COPD PROJECT\Respiratory_Sound_Database\features.csv"
+MODEL_PATH = r"C:\Users\taniy\OneDrive\Desktop\COPD PROJECT\lgbm_model.pkl"
+
+# ================= LOAD DATA =================
+X = pd.read_csv(FEATURES_CSV).values
+y = pd.read_csv(LABELS_CSV).values.ravel()
+
+encoder = LabelEncoder()
+y = encoder.fit_transform(y)
+
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+
+sm = SMOTE(random_state=42)
+X_res, y_res = sm.fit_resample(X, y)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X_res, y_res, test_size=0.2, random_state=42, stratify=y_res
+)
+
+# ================= LIGHTGBM =================
+model = LGBMClassifier(
+    n_estimators=800,
+    learning_rate=0.03,
+    max_depth=-1,
+    num_leaves=64,
+    subsample=0.85,
+    colsample_bytree=0.85,
+    min_child_samples=20,
+    reg_alpha=0.4,
+    reg_lambda=1.2,
+    class_weight="balanced",
+    random_state=42
+)
+
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print(f"\n🎯 LightGBM Accuracy: {accuracy_score(y_test, y_pred)*100:.2f}%")
+print("\n📊 Classification Report:\n", classification_report(y_test, y_pred))
+
+joblib.dump(model, MODEL_PATH)
